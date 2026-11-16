@@ -21,26 +21,41 @@ def recognizer_thread(emotion_val):
 
     speak('camera online')
 
+    frame_count = 0
+    current_emotion: str = ""
+    PROC_W, PROC_H = 320, 240
     while True:
+        frame_count += 1
         ret, frame = cap.read()
 
         if not ret:
             print("Can't receive frame (stream end?). Exiting ...")
             break
-        gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
+
+        small = cv.resize(frame, (PROC_W, PROC_H))
+        gray = cv.cvtColor(small, cv.COLOR_BGR2GRAY)
+        sx = frame.shape[1] / PROC_W
+        sy = frame.shape[0] / PROC_H
 
         faces = face_cascade.detectMultiScale(gray, scaleFactor=1.3, minNeighbors=5, minSize=(30, 30))
 
         for (x, y, w, h) in faces:
-            cv.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)
-            face_roi = frame[y:y + h, x:x + w]
-            result = DeepFace.analyze(face_roi, actions=['emotion'], enforce_detection=False)
-            current_emotion: str = result[0]['dominant_emotion']
+            fx, fy, fw, fh = int(x * sx), int(y * sy), int(w * sx), int(h * sy)
+            cv.rectangle(frame, (fx, fy), (fx + fw, fy + fh), (255, 0, 0), 2)
+            face_roi = small[y:y + h, x:x + w]
+            if frame_count % 10 == 0 and face_roi.size != 0:
+                result = DeepFace.analyze(
+                    cv.resize(face_roi, (64, 64)),
+                    actions=['emotion'],
+                    enforce_detection=False,
+                    detector_backend='skip',
+                )
+                current_emotion = result[0]['dominant_emotion']
 
             with emotion_val.get_lock():
                 emotion_val.raw = current_emotion.encode().ljust(32, b'\x00')
 
-            cv.putText(frame, current_emotion, (50, 250), cv.FONT_HERSHEY_COMPLEX, 1.2, (255, 255, 255), 2)
+            cv.putText(frame, current_emotion, (fx, max(fy - 10, 20)), cv.FONT_HERSHEY_COMPLEX, 1.2, (255, 255, 255), 2)
 
         cv.imshow('frame', frame)
 

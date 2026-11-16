@@ -1,4 +1,4 @@
-from vosk import Model, KaldiRecognizer
+from vosk import Model, KaldiRecognizer # https://pypi.org/project/vosk/
 import sounddevice as sd
 import json
 from tts import speak
@@ -12,6 +12,7 @@ class STTHandler:
         self.text_callback = text_callback
 
     def get_text(self):
+        # based on vosk quickstart
         with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1) as stream:
             while True:
                 data, _ = stream.read(8000)
