@@ -7,3 +7,5 @@ velocity_crash_info.txt
 .vscode/
 realtimesst.log
 vosk*/
+piper-voices/
+sherpa-onnx-*/
