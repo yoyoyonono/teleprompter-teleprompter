@@ -1,40 +1,53 @@
-from ai import *
-from stt import *
-from vision import *
+import multiprocessing
 import threading
-import ctypes
 
-needs_more = 1
+from ai import ai_init
+from api import run_server
+from core import Session
+from stt import stt_init
+from tts import speak, tts_init
+from vision import recognizer_thread
 
-def stt_to_ai(text:str):
-    global emotion_val
-    response = send_message(f'[compare] [{emotion_val.raw.rstrip(b'\x00')}] {text}')
-    print(response)
-    if '[bad]' in response:
-        speak(response.partition(' ')[-1])
-    if '[needs_more]' in response:
-        needs_more += 1
-    
+
+def main():
+    camera_ready = multiprocessing.Event()
+    frame_queue = multiprocessing.Queue(maxsize=2)
+
+    tts_init()
+
+    session = Session()
+    stt_handler = stt_init(session.on_final, session.on_partial)
+    threading.Thread(target=stt_handler.get_text, daemon=True).start()
+
+    # Start the camera process only after the CPU-heavy STT model load is
+    # done. Importing vision.py pulls in DeepFace (a slow TF/Keras backend
+    # load) right as the process starts, and running that at the same time
+    # as the STT model load pushes this Pi into under-voltage throttling,
+    # roughly tripling STT's load time.
+    camera_process = multiprocessing.Process(
+        target=recognizer_thread,
+        args=(camera_ready, frame_queue),
+        daemon=True,
+    )
+    camera_process.start()
+
+    def announce_camera():
+        if camera_ready.wait(timeout=30):
+            speak('camera online')
+        else:
+            print('camera not available, continuing without it')
+
+    # Don't make the server wait on the camera: the API doesn't need it,
+    # frames just won't appear in the stream until it's ready.
+    threading.Thread(target=announce_camera, daemon=True).start()
+
+    # Warm the AI handshake now (after STT) so it's cached before the first
+    # /api/start, instead of making the first "Start" click in the GUI
+    # wait on it.
+    threading.Thread(target=ai_init, daemon=True).start()
+
+    run_server(session, frame_queue, host="0.0.0.0", port=8000)
 
 
 if __name__ == "__main__":
-    tts_init()
-
-    stt_bit = stt_init(stt_to_ai)
-
-    emotion_val = multiprocessing.Array('c', 32)
-    p = multiprocessing.Process(target=recognizer_thread, args=(emotion_val, ), daemon=True)
-    p.start()
-   
-    initial_response = ai_init()
-    print(initial_response)
-    topics = initial_response.partition(' ')[-1].split(',')
-    for i, topic in enumerate(topics):
-        print(f"{i + 1}. {topic}")
-    print(send_message(f'[topic], {topics[int(input('Choose a topic: ')) - 1]}'))
-    needs_more = 2
-    while True:        
-        while needs_more > 0:
-            print('new speech: ',send_message('[speech]'))
-            needs_more -= 1
-        stt_bit.get_text()
+    main()
