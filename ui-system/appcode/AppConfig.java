@@ -8,7 +8,7 @@ import com.rsc_games.velocity.config.GlobalAppConfig;
  */
 public class AppConfig extends GlobalAppConfig {
     public AppConfig() {
-        APP_NAME = "tt Player Window";  // Name shown on the window.
+        APP_NAME = "tt Game Window";  // Name shown on the window.
         ICON_PATH = "./com/rsc_games/velocity/resources/rsc_games.ico";  // Default icon.
         APP_RES_DEFAULT = new Point(1280, 720);  // Sets default window resolution.
         USE_VIRTUAL_RESOLUTION = true;  // Virtual resolution is disabled by default for compatibility.
@@ -21,7 +21,7 @@ public class AppConfig extends GlobalAppConfig {
         REND_WORKER_COUNT = Runtime.getRuntime().availableProcessors() - 1; // CPUs
 
         /********************* SCENE LOAD CONFIG ************************/
-        START_SCENE = "GregScene"; //"ForkScene";  // Scene loaded by default by the engine.
+        START_SCENE = "ForkScene";  // Scene loaded by default by the engine.
         SCENE_LOAD_FAILURE_FATAL = true;  // By default failed scene loads will warn.
 
         /******************** WARNINGS AND ERRORS ***********************/

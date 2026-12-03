@@ -2,6 +2,7 @@ package appcode;
 
 import javax.annotation.processing.Generated;
 
+import appcode.audience_ui_scenes.AudienceUITitleScene;
 import appcode.player_ui_scenes.*;
 import appcode.scenes.*;
 
@@ -21,7 +22,15 @@ public class SceneDefs extends GlobalSceneDefs {
         super();
         sceneDefs.put("ForkScene", ForkScene.class);
         sceneDefs.put("GregScene", GregScene.class);
+
+        sceneDefs.put("AudienceUITitleScene", AudienceUITitleScene.class);
+
         sceneDefs.put("PlayerUITitleScene", PlayerUITitleScene.class);
+        sceneDefs.put("PlayerUILanguageScene", PlayerUILanguageScene.class);
+        sceneDefs.put("PlayerUIGameModeScene", PlayerUIGameModeScene.class);
+        sceneDefs.put("PlayerUITopicSelectScene", PlayerUITopicSelectScene.class);
+        //sceneDefs.put()
+        sceneDefs.put("PlayerGameScene", PlayerGameScene.class);
         //sceneDefs.put("TileEditor", TileEditor.class);
     }
 }

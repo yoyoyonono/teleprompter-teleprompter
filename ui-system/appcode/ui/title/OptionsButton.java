@@ -9,10 +9,10 @@ import com.rsc_games.velocity.util.Transform;
 public class OptionsButton extends UIButton {
     AudioClip hover;
 
-    public OptionsButton(AnchorPoint anchor, Transform transform, String image, String hoverImage, AudioClip hover) {
+    public OptionsButton(AnchorPoint anchor, Transform transform, String image, String hoverImage) {
         super(anchor, transform, "options btn", image, hoverImage);
         this.transform.setZOrder(10);
-        this.hover = hover;
+        this.hover = new AudioClip("./resources/title/menu-hover.wav", false);
     }
 
     // btw this doesnt do anything

@@ -5,7 +5,7 @@ import com.rsc_games.velocity.sprite.Sprite;
 import com.rsc_games.velocity.util.Transform;
 
 /**
- * Dispatcher: Responsible for loading the 
+ * Dispatcher: Responsible for loading the correct scene.
  */
 public class Dispatcher extends Sprite {
     public Dispatcher() {
@@ -13,8 +13,9 @@ public class Dispatcher extends Sprite {
     }
     
     @Override
-    protected void onInit() {
+    protected void onTick() {
+        // TODO: accept input arguments.
         //Scene.scheduleSceneLoad("PlayerUITitleScene");
-        //Scene.scheduleSceneLoad("AudienceUITitleScene");
+        Scene.scheduleSceneLoad("AudienceUITitleScene");
     }
 }

@@ -1,6 +1,5 @@
 package appcode.ui.title;
 
-import com.rsc_games.velocity.audio.AudioClip;
 import com.rsc_games.velocity.audio.MusicClip;
 import com.rsc_games.velocity.sprite.ui.AnchorPoint;
 import com.rsc_games.velocity.sprite.ui.UIImage;
@@ -11,16 +10,19 @@ public class GregTitle extends UIImage {
     MusicClip song;
     int ticks = 0;
 
-    // TODO: add better loop point support for music (for the new title track)
-    public GregTitle(AnchorPoint anchor, Transform transform, String name, String imagename) {
+    public GregTitle(AnchorPoint anchor, Transform transform, String name, String imagename, boolean playMusic) {
         super(anchor, transform, name, imagename);
-        song = new MusicClip("./resources/title/tele-menu-new-reduced.wav", true, 8f, 0.8f);
-        this.transform.setZOrder(-10);
+
+        if (playMusic)
+            song = new MusicClip("./resources/title/tele-menu-new-reduced.wav", true, 8f, 0.6f);
+
+        this.transform.setZOrder(-1000);
     }
 
     @Override 
     protected void onInit() {
-        song.play();
+        if (song != null)
+            song.play();
     }
 
     float cyclicA(float t) {
@@ -34,7 +36,9 @@ public class GregTitle extends UIImage {
     @Override 
     protected void onTick() {
         ticks++;
-        song.tickRefillBuffers();
+
+        if (song != null)
+            song.tickRefillBuffers();
 
         this.transform.setScale(new Vector2(cyclicA(ticks), cyclicB(ticks)));
     }

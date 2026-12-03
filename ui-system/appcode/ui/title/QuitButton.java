@@ -9,17 +9,18 @@ public class QuitButton extends UIButton {
     AudioClip select;
     AudioClip hover;
 
-    public QuitButton(AnchorPoint anchor, Transform transform, String image, String hoverImage, AudioClip select, AudioClip hover) {
+    public QuitButton(AnchorPoint anchor, Transform transform, String image, String hoverImage) {
         super(anchor, transform, "quit btn", image, hoverImage);
         this.transform.setZOrder(10);
-        this.select = select;
-        this.hover = hover;
+        this.select = new AudioClip("./resources/title/menu-select-nonfinal.wav", false);
+        this.hover = new AudioClip("./resources/title/menu-hover.wav", false);
     }
 
     @Override
     public void clicked() {
         // TODO: system.exit
         this.select.play();
+        System.exit(0);
     }
 
     @Override

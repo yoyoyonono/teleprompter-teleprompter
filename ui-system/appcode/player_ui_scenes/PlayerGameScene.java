@@ -14,6 +14,8 @@ public class PlayerGameScene extends Scene {
         super(name, uuid);
         sprites.clear();
 
+        // TODO: do this next
+
         /* Add sprites here that need to be added in multiple areas.
          * Keep in mind that these sprites will still need to be added to the scene list.
          */
@@ -25,7 +27,7 @@ public class PlayerGameScene extends Scene {
         /* Baked collision data here (written in by hand by developer) */
         /* End baked collision data. */
 
-        /* UI Panel here */
+        /* UI Panel here */ 
         /* End UI Panel */
 
         // Camera required for rendering. DO NOT FORGET!

@@ -9,19 +9,21 @@ import com.rsc_games.velocity.util.Transform;
 public class PlayButton extends UIButton {
     AudioClip select;
     AudioClip hover;
+    GregTitle greg;
 
-    public PlayButton(AnchorPoint anchor, Transform transform, String image, String hoverImage, AudioClip select, AudioClip hover) {
+    public PlayButton(AnchorPoint anchor, Transform transform, String image, String hoverImage, GregTitle greg) {
         super(anchor, transform, "play btn", image, hoverImage);
+        this.select = new AudioClip("./resources/title/menu-select-nonfinal.wav", false, 2f);
+        this.hover = new AudioClip("./resources/title/menu-hover.wav", false);
         this.transform.setZOrder(10);
-        this.select = select;
-        this.hover = hover;
+        this.greg = greg;
     }
 
-    // TODO: implement
     @Override
     public void clicked() {
         this.select.play();
-        Scene.scheduleSceneLoad("PlayerGameScene");
+        Scene.currentScene.moveToPersistence("GregTitle", greg);
+        Scene.scheduleSceneLoad("PlayerUILanguageScene");
     }
 
     @Override
